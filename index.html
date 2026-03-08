@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТЕОРЕМА КОТЕЛЬНИКОВА // 2026</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        
+        :root {
+            --bg: #EAEAE4; 
+            --ink: #0A0A0A;
+            --accent: #FF2A00; 
+            --accent-2: #00E5FF;
+            --border: 5px solid var(--ink);
+            --shadow: 10px 10px 0px var(--ink);
+            --shadow-hover: 4px 4px 0px var(--ink);
+            --font-head: 'Syne', sans-serif;
+            --font-text: 'Space Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-text);
+            background-color: var(--bg);
+            color: var(--ink);
+            overflow: hidden; 
+            background-image: linear-gradient(var(--ink) 2px, transparent 2px), linear-gradient(90deg, var(--ink) 2px, transparent 2px);
+            background-size: 50px 50px;
+            background-position: -2px -2px;
+        }
+
+        /* --- ТИПОГРАФІКА --- */
+        h1, h2, h3 { font-family: var(--font-head); text-transform: uppercase; line-height: 1; }
+        h1 { font-size: clamp(2.5rem, 6vw, 6rem); background: var(--accent); color: var(--bg); display: inline-block; padding: 5px 15px; border: var(--border); box-shadow: var(--shadow); margin-bottom: 20px;}
+        h2 { font-size: clamp(1.8rem, 3.5vw, 3rem); margin-bottom: 20px; border-bottom: var(--border); padding-bottom: 10px; display: inline-block;}
+        p { font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.6; margin-bottom: 15px; font-weight: 700; background: var(--bg); padding: 5px; }
+        
+        .mark { background: var(--ink); color: var(--bg); padding: 0 8px; font-weight: 700; }
+        .mark-red { background: var(--accent); color: var(--bg); padding: 0 8px; font-weight: 700; border: 2px solid var(--ink); }
+
+        
+        .text-scroll-box {
+            max-height: 40vh;
+            overflow-y: auto;
+            padding-right: 15px;
+            border-right: 3px dashed var(--ink);
+        }
+        .text-scroll-box::-webkit-scrollbar { width: 8px; }
+        .text-scroll-box::-webkit-scrollbar-track { background: var(--bg); border: 1px solid var(--ink); }
+        .text-scroll-box::-webkit-scrollbar-thumb { background: var(--ink); }
+
+        
+        #slider-track {
+            display: flex; width: 800vw; /* 8 слайдів */
+            height: 100vh; transition: transform 0.6s cubic-bezier(0.25, 1, 0.25, 1);
+        }
+
+        .slide {
+            width: 100vw; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            padding: 60px 20px 100px 20px; 
+        }
+
+        .box {
+            background: var(--bg); border: var(--border); box-shadow: var(--shadow);
+            padding: 2.5rem; max-width: 1200px; width: 100%; position: relative;
+        }
+
+       
+        .progress-container { position: fixed; top: 0; left: 0; width: 100%; height: 25px; border-bottom: var(--border); background: var(--bg); z-index: 100; display: flex; align-items: center; }
+        .progress-bar { height: 100%; background: var(--accent); width: 12.5%; transition: width 0.3s; border-right: var(--border); }
+        .progress-text { position: absolute; right: 20px; font-weight: 700; font-size: 0.9rem; }
+
+        .controls-ui { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; z-index: 100; }
+        .btn-nav { font-family: var(--font-head); font-size: 2rem; font-weight: 800; background: var(--bg); border: var(--border); box-shadow: var(--shadow); width: 80px; height: 80px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: all 0.1s; color: var(--ink); }
+        .btn-nav:hover { background: var(--accent); color: var(--bg); }
+        .btn-nav:active { transform: translate(6px, 6px); box-shadow: var(--shadow-hover); }
+        .btn-nav.disabled { opacity: 0.3; pointer-events: none; background: #ccc; }
+
+        .btn-action { background: var(--bg); border: var(--border); font-family: var(--font-text); font-weight: 700; padding: 10px 15px; cursor: pointer; box-shadow: 4px 4px 0px var(--ink); transition: 0.1s; text-transform: uppercase; margin-right: 10px; margin-bottom: 10px;}
+        .btn-action:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); background: var(--ink); color: var(--bg);}
+        .btn-action.active-btn { background: var(--ink); color: var(--bg); box-shadow: 0 0 0 var(--ink); transform: translate(4px, 4px); }
+
+        /* --- СИМУЛЯЦІЇ --- */
+        
+        /* Сім 1: Зрізи */
+        .sim-container { border: var(--border); height: 200px; position: relative; margin: 20px 0; display: flex; align-items: flex-end; gap: 2px; overflow: hidden; background: #fff; padding: 5px;}
+        .sample-bar { background: var(--accent); border: 2px solid var(--ink); width: 100%; transition: height 0.2s; z-index: 2; border-bottom: none;}
+        .analog-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1000 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,100 Q125,0 250,100 T500,100 T750,100 T1000,100" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="5" stroke-dasharray="10,10"/></svg>'); z-index: 1;}
+
+        /* Сім 2: Пропелер (Фікс) */
+        .aliasing-box { display: flex; align-items: center; gap: 40px; margin: 20px 0; padding: 20px; border: var(--border); background: #fff; }
+        .fan-frame { width: 200px; height: 200px; border: var(--border); border-radius: 50%; position: relative; overflow: hidden; background: #eee; box-shadow: inset 5px 5px 0px rgba(0,0,0,0.1);}
+        
+        /* Вентилятор крутиться ЗАВЖДИ з однаковою швидкістю через CSS */
+        .fan-blades { width: 100%; height: 100%; position: relative; animation: spin-fan 0.3s linear infinite; }
+        .blade { position: absolute; top: 0; left: 45%; width: 10%; height: 50%; background: var(--ink); transform-origin: bottom center; }
+        .blade:nth-child(2) { transform: rotate(120deg); }
+        .blade:nth-child(3) { transform: rotate(240deg); }
+        .fan-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; background: var(--accent); border-radius: 50%; z-index: 10; border: 4px solid var(--ink); }
+        
+        /* Стробоскоп (імітація камери) */
+        .strobe-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 20; display: none; }
+
+        @keyframes spin-fan { 100% { transform: rotate(360deg); } }
+
+        /* Сім 3: Відновлення (Reconstruction) */
+        .recon-box { position: relative; height: 250px; border: var(--border); background: #fff; margin: 20px 0; overflow: hidden; }
+        .recon-dot { position: absolute; width: 12px; height: 12px; background: var(--ink); border-radius: 50%; transform: translate(-50%, -50%); z-index: 3; display: none; }
+        .recon-line { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; display: none; }
+        .recon-original { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1000 250" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,125 Q250,0 500,125 T1000,125" fill="none" stroke="%23FF2A00" stroke-width="6" opacity="0.3"/></svg>'); z-index: 1; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        
+        @media (max-width: 900px) {
+            .grid-2 { grid-template-columns: 1fr; gap: 1rem; }
+            .aliasing-box { flex-direction: column; text-align: center; }
+            .box { padding: 1.5rem; width: 95%; margin-top: -30px;}
+            h1 { font-size: 2rem; }
+            .controls-ui { bottom: 10px; transform: translateX(-50%) scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="prog-bar"></div>
+        <div class="progress-text" id="prog-text">01 / 08</div>
+    </div>
+
+    <!-- ТРЕК СЛАЙДІВ -->
+    <div id="slider-track">
+        
+        <!-- СЛАЙД 1: Титул -->
+        <div class="slide">
+            <div class="box" style="transform: rotate(-1deg);">
+                <h1>ТЕОРЕМА<br>КОТЕЛЬНИКОВА</h1>
+                <div style="border-top: var(--border); padding-top: 20px; margin-top: 10px;">
+                    <p style="font-size: 1.5rem;"><span class="mark">Лекція:</span> Фундаментальний міст між аналоговим та цифровим світами.</p>
+                    <p style="color: var(--accent); font-size: 1rem; margin-top: 20px;">[ ВИКОРИСТОВУЙ КНОПКИ ЗНИЗУ АБО СТРІЛКИ КЛАВІАТУРИ ]</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 2: Вступ (Повний текст) -->
+        <div class="slide">
+            <div class="box">
+                <h2>01. Вступ. Парадокс двох світів</h2>
+                <div class="text-scroll-box">
+                    <p>Уявіть собі світ навколо нас. Спів пташок, перепади температури, рух автомобіля, звук вашого голосу — все це <span class="mark-red">аналогові (неперервні) процеси</span>. Вони змінюються плавно, кожної мілісекунди, кожної наносекунди.</p>
+                    <p>Але сучасні комп'ютери, смартфони та інтернет не розуміють плавності. Вони працюють виключно з дискретними даними — нулями та одиницями.</p>
+                    <p>Щоб комп'ютер міг обробити звук вашого голосу під час дзвінка в Telegram, цей плавний голос потрібно "нарізати" на шматочки (відліки) і перетворити на цифри. Цей процес називається <span class="mark">дискретизацією</span>.</p>
+                    <div style="background: var(--ink); color: var(--bg); padding: 15px; margin-top: 20px; border-left: 10px solid var(--accent);">
+                        <p style="background: transparent; color: var(--bg); margin: 0;">Тут виникає головне питання інженерії: <strong>Як часто потрібно робити ці "зрізи" (відліки) сигналу, щоб комп'ютер міг потім ідеально точно, без жодних втрат, відновити початковий плавний звук?</strong> Якщо робити зрізи занадто рідко — ми втратимо інформацію, звук буде спотворений. Якщо занадто часто — ми перевантажимо пам'ять. Де ж золота середина?</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 3: Формула (Повний текст) -->
+        <div class="slide">
+            <div class="box">
+                <h2>02. Формулювання Теореми</h2>
+                <div class="grid-2">
+                    <div>
+                        <p>У 1933 році вчений Володимир Котельников (а трохи раніше, незалежно від нього, американські вчені Гаррі Найквіст та Клод Шеннон) математично довели правило, яке звучить напрочуд просто:</p>
+                        <p style="border-left: var(--border); padding-left: 10px;">Будь-який неперервний сигнал, що має обмежений спектр частот, можна ідеально точно відновити за його дискретними відліками, якщо частота взяття цих відліків щонайменше вдвічі перевищує максимальну частоту самого сигналу.</p>
+                    </div>
+                    <div>
+                        <div style="font-size: clamp(3rem, 6vw, 5rem); font-family: var(--font-head); padding: 20px 0; text-align: center; border: var(--border); background: var(--bg); box-shadow: 10px 10px 0px rgba(0,0,0,0.1);">
+                            f<sub>д</sub> ≥ 2 · f<sub>max</sub>
+                        </div>
+                        <p style="margin-top: 15px;"><span class="mark">f<sub>д</sub></span> — частота дискретизації (знімки за секунду).</p>
+                        <p><span class="mark-red">f<sub>max</sub></span> — найвища частота в оригінальному сигналі.</p>
+                        <p>Звучить як магія! Нам не потрібна інформація про кожну нескінченно малу мить часу. Математика гарантує, що між точками ми нічого не втратимо.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 4: СИМУЛЯЦІЯ 1 -->
+        <div class="slide">
+            <div class="box">
+                <h2>SIM_01: НАВІЩО ПОТРІБНА ЧАСТОТА?</h2>
+                <p>Візуалізація дискретизації. Змінюй частоту зрізів (кількість стовпчиків), щоб побачити, як комп'ютер намагається описати плавну хвилю (сіра лінія на фоні).</p>
+                
+                <div class="sim-container" id="sim1-box">
+                    <div class="analog-bg"></div>
+                    <!-- JS генерує стовпці тут -->
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <button class="btn-action" onclick="drawBars(5)" id="btn-s1-1">Порушення (5 точок)</button>
+                    <button class="btn-action" onclick="drawBars(15)" id="btn-s1-2">Межа (15 точок)</button>
+                    <button class="btn-action active-btn" onclick="drawBars(60)" id="btn-s1-3">Теорема Виконана (60 точок)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 5: Приклад з життя (Повний текст) -->
+        <div class="slide">
+            <div class="box">
+                <h2>03. Приклад: Чому музика важить стільки?</h2>
+                <div class="text-scroll-box">
+                    <p>Давайте подивимося, як ця формула працює на практиці. Найкращий приклад — це цифрове аудіо, зокрема формат стандартного компакт-диска (Audio CD) або MP3.</p>
+                    <ol style="font-weight: 700; line-height: 1.6; margin-left: 20px; font-size: 1.1rem;">
+                        <li style="margin-bottom: 10px;">Біологія каже нам, що здорове людське вухо здатне чути звуки в діапазоні від 20 Гц до <span class="mark">20 000 Гц (20 кГц)</span>. Все, що вище 20 кГц (ультразвук), ми просто не сприймаємо. Отже, для нашого голосу та музики f<sub>max</sub> = 20 кГц.</li>
+                        <li style="margin-bottom: 10px;">Застосовуємо теорему Котельникова: щоб ідеально оцифрувати звук для людини, частота дискретизації має бути вдвічі більшою: 20 кГц × 2 = <span class="mark-red">40 кГц</span>.</li>
+                        <li style="margin-bottom: 10px;">Інженери додали ще невеликий "запас" близько 10% для правильної роботи електронних фільтрів.</li>
+                        <li style="margin-bottom: 10px; background: var(--ink); color: var(--bg); padding: 10px;"><strong>Результат:</strong> Загальноприйнятий світовий стандарт частоти дискретизації для студійного аудіо становить 44 100 Гц (44.1 кГц).</li>
+                    </ol>
+                    <p style="margin-top: 15px;">Кожного разу, коли ви слухаєте музику, ваш телефон видає рівно 44 100 значень напруги кожну секунду, і цього абсолютно достатньо, щоб ваші вуха чули ідеально плавний звук.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 6: Помилка та СИМУЛЯЦІЯ 2 (Стробоскоп) -->
+        <div class="slide">
+            <div class="box">
+                <h2 style="background: var(--accent); color: var(--bg);">04. Що якщо порушити правило?</h2>
+                <p>Що станеться, якщо ми проігноруємо теорему і почнемо робити зрізи занадто рідко? Виникне <span class="mark-red">Аляйсинг (aliasing)</span>. Комп'ютер "придумає" нові, хибні низькі частоти. В оптиці це ефект стробоскопа (камера бере кадри не в ті моменти).</p>
+                
+                <div class="aliasing-box">
+                    <div class="fan-frame">
+                        <div class="fan-blades">
+                            <div class="blade"></div><div class="blade"></div><div class="blade"></div>
+                        </div>
+                        <div class="fan-center"></div>
+                        <!-- Чорний екран, який мигає (імітує затвор камери/частоту кадрів) -->
+                        <div class="strobe-overlay" id="strobe"></div>
+                    </div>
+                    
+                    <div>
+                        <p style="font-size: 0.9rem; margin-bottom: 5px;">ШВИДКІСТЬ ЗАТВОРА КАМЕРИ (Дискретизація):</p>
+                        <p style="font-size: 0.8rem; font-weight: 400; margin-bottom: 10px;">*Пропелер фізично завжди крутиться рівномірно вперед.</p>
+                        
+                        <button class="btn-action active-btn" onclick="setCamera('real')" id="btn-cam-1">Вимкнути камеру (Реальний зір)</button><br>
+                        <button class="btn-action" onclick="setCamera('fast')" id="btn-cam-2">Швидка камера (Все ОК)</button><br>
+                        <button class="btn-action" onclick="setCamera('sync')" id="btn-cam-3" style="border-color: red;">Синхронна (ІЛЮЗІЯ: ПРОПЕЛЕР СТОЇТЬ!)</button><br>
+                        <button class="btn-action" onclick="setCamera('slow')" id="btn-cam-4" style="border-color: red;">Повільна (ІЛЮЗІЯ: КРУТИТЬСЯ НАЗАД!)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 7: СИМУЛЯЦІЯ 3 (Відновлення) -->
+        <div class="slide">
+            <div class="box">
+                <h2>SIM_03: МАГІЯ ВІДНОВЛЕННЯ СИГНАЛУ</h2>
+                <p>Як з "кубиків" (відліків) знову виходить ідеальна плавна музика? Натискай кнопки по черзі.</p>
+                
+                <div class="recon-box" id="recon-container">
+                    <div class="recon-original"></div> <!-- Напівпрозорий оригінал -->
+                    <!-- Тут JS намалює точки і лінію -->
+                    <svg class="recon-line" id="recon-svg" preserveAspectRatio="none" viewBox="0 0 1000 250">
+                        <path id="recon-path" d="" fill="none" stroke="#0A0A0A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn-action active-btn" onclick="runRecon(1)" id="btn-rec-1">КРОК 1: Оригінал (Аналог)</button>
+                    <button class="btn-action" onclick="runRecon(2)" id="btn-rec-2">КРОК 2: Взяття відліків (Точки)</button>
+                    <button class="btn-action" onclick="runRecon(3)" id="btn-rec-3" style="background: var(--accent); color: var(--bg); border-color: var(--ink);">КРОК 3: ІНТЕРПОЛЯЦІЯ (Відновлення)</button>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="slide">
+            <div class="box">
+                <h2>05. Висновок</h2>
+                <div class="text-scroll-box">
+                    <p>Теорема Котельникова — це не просто суха математична формула. Це своєрідний закон збереження інформації. Вона довела, що неперервність реального світу — це ілюзія надмірності. Нам не потрібен весь нескінченний потік даних. Достатньо взяти правильну кількість точок у правильний час.</p>
+                    <p>Без цієї теореми були б неможливі:</p>
+                    <ul style="font-weight: 700; margin-left: 20px; line-height: 1.8; margin-bottom: 20px;">
+                        <li>Мобільний зв'язок (4G/5G).</li>
+                        <li>Медичні цифрові апарати (МРТ, УЗД).</li>
+                        <li>Цифрове телебачення та стрімінгові сервіси (YouTube, Netflix).</li>
+                        <li>Комп'ютерне моделювання в таких програмах, як <span class="mark">Multisim</span>, де аналогові схеми розраховуються дискретними кроками.</li>
+                    </ul>
+                    <div style="border-top: 4px solid var(--ink); padding-top: 15px;">
+                        <p style="margin: 0;">Саме завдяки цьому відкриттю людство змогло помістити цілі бібліотеки, симфонічні оркестри та кінотеатри у маленькі кремнієві чипи наших смартфонів.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM UI: Кнопки -->
+    <div class="controls-ui">
+        <div class="btn-nav disabled" id="btn-prev" onclick="moveSlide(-1)">&lt;</div>
+        <div class="btn-nav" id="btn-next" onclick="moveSlide(1)">&gt;</div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- 1. НАВІГАЦІЯ ---
+        let currentSlide = 0;
+        const totalSlides = 8;
+        const track = document.getElementById('slider-track');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const progBar = document.getElementById('prog-bar');
+        const progText = document.getElementById('prog-text');
+
+        function updateUI() {
+            track.style.transform = `translateX(-${currentSlide * 100}vw)`;
+            btnPrev.classList.toggle('disabled', currentSlide === 0);
+            btnNext.classList.toggle('disabled', currentSlide === totalSlides - 1);
+            let percent = ((currentSlide + 1) / totalSlides) * 100;
+            progBar.style.width = `${percent}%`;
+            progText.innerText = `0${currentSlide + 1} / 0${totalSlides}`;
+        }
+
+        function moveSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+            updateUI();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') moveSlide(1);
+            if (e.key === 'ArrowLeft') moveSlide(-1);
+        });
+
+        // --- 2. СИМ 1 (Зрізи/Стовпчики) ---
+        function drawBars(count) {
+            
+            document.querySelectorAll('[id^="btn-s1-"]').forEach(btn => btn.classList.remove('active-btn'));
+            if(count === 5) document.getElementById('btn-s1-1').classList.add('active-btn');
+            if(count === 15) document.getElementById('btn-s1-2').classList.add('active-btn');
+            if(count === 60) document.getElementById('btn-s1-3').classList.add('active-btn');
+
+            const container = document.getElementById('sim1-box');
+            container.innerHTML = '<div class="analog-bg"></div>'; 
+            
+            for (let i = 0; i < count; i++) {
+                const bar = document.createElement('div');
+                bar.classList.add('sample-bar');
+                let progress = i / count; 
+                let heightValue = 50 + Math.sin(progress * Math.PI * 4) * 40; 
+                bar.style.height = `${heightValue}%`;
+                container.appendChild(bar);
+            }
+        }
+
+        // --- 3. СИМ 2 (Фікс Аляйсингу - Стробоскоп) ---
+        // Пропелер крутиться ЗАВЖДИ в CSS (300ms на оберт). 
+        
+        let strobeInterval;
+        const strobe = document.getElementById('strobe');
+
+        function setCamera(mode) {
+            document.querySelectorAll('[id^="btn-cam-"]').forEach(btn => btn.classList.remove('active-btn'));
+            clearInterval(strobeInterval);
+            
+            if (mode === 'real') {
+                document.getElementById('btn-cam-1').classList.add('active-btn');
+                strobe.style.display = 'none'; // Немає камери, бачимо як є
+            } else {
+                strobe.style.display = 'block'; // Вмикаємо чорний екран
+                let flashDelay;
+                
+                if (mode === 'fast') {
+                    document.getElementById('btn-cam-2').classList.add('active-btn');
+                    flashDelay = 40; // Камера знімає дуже часто
+                } else if (mode === 'sync') {
+                    document.getElementById('btn-cam-3').classList.add('active-btn');
+                    flashDelay = 100; // Ідеально співпадає з 1/3 оберту (3 лопаті * 100ms = 300ms оберт). Ілюзія зупинки!
+                } else if (mode === 'slow') {
+                    document.getElementById('btn-cam-4').classList.add('active-btn');
+                    flashDelay = 115; // Трохи відстає від лопаті. Ілюзія зворотного руху!
+                }
+
+                strobeInterval = setInterval(() => {
+                    strobe.style.display = 'none'; // Спалах (кадр!)
+                    setTimeout(() => { strobe.style.display = 'block'; }, 15); // Затвор закрився
+                }, flashDelay);
+            }
+        }
+
+        // --- 4. СИМ 3 (Магія відновлення) ---
+        const reconBox = document.getElementById('recon-container');
+        const pointsCount = 12; // Кількість відліків
+        let dots = [];
+
+        
+        for(let i = 0; i <= pointsCount; i++) {
+            let dot = document.createElement('div');
+            dot.classList.add('recon-dot');
+            let x = (i / pointsCount) * 100;
+            let y = 50 - Math.sin((i / pointsCount) * Math.PI * 2) * 40; // Синусоїда
+            dot.style.left = `${x}%`;
+            dot.style.top = `${y}%`;
+            
+            dot.dataset.sx = x * 10; // SVG scale 1000
+            dot.dataset.sy = y * 2.5; // SVG scale 250
+            reconBox.appendChild(dot);
+            dots.push(dot);
+        }
+
+        function runRecon(step) {
+            document.querySelectorAll('[id^="btn-rec-"]').forEach(btn => btn.classList.remove('active-btn'));
+            document.getElementById('btn-rec-' + step).classList.add('active-btn');
+
+            const svg = document.getElementById('recon-svg');
+            const path = document.getElementById('recon-path');
+
+            if (step === 1) {
+                
+                dots.forEach(d => d.style.display = 'none');
+                svg.style.display = 'none';
+            } else if (step === 2) {
+                
+                dots.forEach(d => d.style.display = 'block');
+                svg.style.display = 'none';
+            } else if (step === 3) {
+                
+                dots.forEach(d => d.style.display = 'block');
+                svg.style.display = 'block';
+                
+                
+                let dString = `M 0,125 `; // Початок
+                dots.forEach((dot, index) => {
+                    if(index === 0) return; // Пропускаємо першу
+                    // Малюємо плавну криву Q (Quadratic Bezier) - це і є математичне відновлення!
+                    let prevX = parseFloat(dots[index-1].dataset.sx);
+                    let prevY = parseFloat(dots[index-1].dataset.sy);
+                    let currX = parseFloat(dot.dataset.sx);
+                    let currY = parseFloat(dot.dataset.sy);
+                    
+                    let cpX = prevX + (currX - prevX) / 2; // Control point X
+                    
+                    dString += `Q ${cpX},${prevY} ${currX},${currY} `; 
+                });
+                
+                path.setAttribute('d', dString);
+            }
+        }
+
+        
+        window.onload = () => { 
+            drawBars(60); 
+            setCamera('real');
+            runRecon(1);
+        };
+    </script>
+</body>
+</html>
